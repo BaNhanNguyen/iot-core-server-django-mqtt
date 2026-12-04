@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IoT Command Center</title>
+    <link rel="shortcut icon" href="https://gtsolution.vn/wp-content/uploads/bachkhoa.png" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <style>
+      :root {
+        --primary: #2563eb;
+        --surface: #ffffff;
+        --bg: #f3f4f6;
+        --text-main: #1f2937;
+        --text-muted: #6b7280;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --border: #e5e7eb;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        margin: 0;
+        color: var(--text-main);
+        overflow-x: hidden;
+      }
+      .navbar {
+        background: var(--surface);
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .navbar h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .btn-logout {
+        background: none;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+      .btn-logout:hover {
+        background: var(--danger);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
+      }
+      .container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 25px;
+        align-items: center;
+      }
+      .btn-primary, .btn-warning {
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+      }
+      .btn-primary {
+        background: var(--primary);
+        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+      }
+      .btn-primary:active, .btn-warning:active {
+        transform: scale(0.96);
+      }
+      .btn-warning {
+        background: var(--warning);
+        box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.2);
+      }
+      .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+      }
+      
+      @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .card {
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        animation: fadeSlideUp 0.6s ease-out backwards;
+      }
+      
+      .card:nth-child(1) { animation-delay: 0.1s; }
+      .card:nth-child(2) { animation-delay: 0.2s; }
+      .card:nth-child(3) { animation-delay: 0.3s; }
+      .card:nth-child(4) { animation-delay: 0.4s; }
+      .card:nth-child(5) { animation-delay: 0.5s; }
+      .card:nth-child(n+6) { animation-delay: 0.6s; }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary);
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+      }
+      .card-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin: 0;
+      }
+      .card-id {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background: var(--bg);
+        padding: 3px 8px;
+        border-radius: 4px;
+        margin-top: 5px;
+        display: inline-block;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 4px 8px;
+        border-radius: 20px;
+        background: var(--bg);
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .Ethernet .dot { background-color: var(--success); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse-green 2s infinite; }
+      .Ethernet { color: var(--success); background: rgba(16, 185, 129, 0.1); }
+      
+      .WiFi .dot { background-color: #3b82f6; box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); animation: pulse-blue 2s infinite; }
+      .WiFi { color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
+      
+      .ESP-NOW .dot { background-color: var(--warning); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); animation: pulse-orange 2s infinite; }
+      .ESP-NOW { color: var(--warning); background: rgba(245, 158, 11, 0.1); }
+      
+      .offline .dot { background-color: var(--danger); }
+      .offline { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+
+      @keyframes pulse-green {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      }
+      @keyframes pulse-blue {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+      }
+      @keyframes pulse-orange {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      }
+
+      .info-row { display: flex; margin-bottom: 8px; font-size: 0.9rem; align-items: center; }
+      .info-label { width: 90px; color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+      .info-val { flex: 1; font-family: monospace; background: var(--bg); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      
+      .card-action { margin-top: 20px; display: flex; gap: 10px; }
+      .btn-dashboard { flex: 1; text-align: center; background: var(--bg); color: var(--primary); text-decoration: none; padding: 10px; border-radius: 6px; font-weight: 600; border: 1px solid var(--border); transition: all 0.3s ease; }
+      .btn-dashboard:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+      .btn-icon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); cursor: pointer; transition: all 0.3s ease; color: var(--text-muted); }
+      .btn-edit:hover { background: var(--primary); color: white; border-color: var(--primary); transform: translateY(-2px); }
+      .btn-delete:hover { background: var(--danger); color: white; border-color: var(--danger); transform: translateY(-2px); }
+      
+      .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+      .modal-content { background: var(--surface); padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); transform: scale(0.9); transition: all 0.3s ease; }
+      .modal.active { display: flex; opacity: 1; }
+      .modal.active .modal-content { transform: scale(1); }
+      
+      .form-group { margin-bottom: 15px; position: relative; }
+      .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+      .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; box-sizing: border-box; transition: 0.2s; }
+      .form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+      .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+      
+      .autocomplete-items { position: absolute; border: 1px solid var(--border); border-top: none; z-index: 99; top: 100%; left: 0; right: 0; background-color: var(--surface); border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+      .autocomplete-items div { padding: 10px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 0.9rem; line-height: 1.4; transition: 0.2s; }
+      .autocomplete-items div:hover { background-color: var(--bg); color: var(--primary); padding-left: 15px; }
+
+      @media (max-width: 768px) {
+        .navbar { flex-direction: column; padding: 15px; gap: 15px; text-align: center; }
+        .container { margin: 15px auto; padding: 0 15px; }
+        .toolbar { flex-direction: column; align-items: flex-start; gap: 15px; }
+        .toolbar > div { width: 100%; }
+        .toolbar > div:last-child { display: flex; flex-direction: row; width: 100%; gap: 10px; }
+        .btn-primary, .btn-warning { flex: 1; width: auto; font-size: 0.85rem; padding: 10px 5px; }
+        .grid { grid-template-columns: 1fr; }
+        .card { padding: 15px; }
+        .info-row { flex-wrap: wrap; }
+        .info-label { width: 100%; margin-bottom: 4px; }
+        .info-val { width: 100%; display: flex; align-items: center; }
+        .card-action { flex-wrap: wrap; }
+        .btn-dashboard { flex: 100%; margin-bottom: 5px; }
+        .btn-icon { flex: 1; }
+        .modal-content { padding: 20px; }
+        .modal-footer { flex-direction: column; }
+        .modal-footer button { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <h2><i class="fas fa-microchip"></i> Hệ Thống Quản Trị IoT</h2>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <!-- Hiển thị nhãn Khách nếu là tài khoản Khách -->
+        {% if not request.user.is_superuser %}
+        <span style="background: var(--warning); color: #fff; padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
+          <i class="fas fa-user-clock"></i> Khách
+        </span>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" style="margin: 0">
+          {% csrf_token %}
+          <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+        </form>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="toolbar">
+        <div>
+          <h3 style="margin: 0; font-size: 1.5rem">Danh Sách Node Thiết Bị</h3>
+          <p style="margin: 5px 0 0 0; color: var(--text-muted)">Quản lý trạng thái, API và cấu hình MQTT</p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <a href="{% url 'ota_dashboard' %}" class="btn-warning"><i class="fas fa-cloud-upload-alt"></i> Trung tâm OTA</a>
+          <!-- RBAC Logic: Nút Khởi Tạo Node -->
+          <button class="btn-primary" onclick="if(isGuest) { alert('Tài khoản Khách không đủ phân quyền để tạo thiết bị mới!'); } else { openModal(); }">
+            <i class="fas fa-plus"></i> Khởi tạo Node Mới
+          </button>
+        </div>
+      </div>
+
+      <div class="grid">
+        {% for node in nodes %}
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">{{ node.name }}</h3>
+              <span class="card-id"><i class="fas fa-fingerprint"></i> {{ node.node_id }}</span>
+            </div>
+            
+            <div class="status {% if node.is_online %}{{ node.connection_type }}{% else %}offline{% endif %}">
+              <div class="dot"></div>
+              {% if node.is_online %}{{ node.connection_type|default:'Online' }}{% else %}Offline{% endif %}
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label"><i class="fas fa-map-marker-alt"></i> Vị trí:</div>
+            <div style="flex: 1; font-size: 0.9rem; font-weight: 500">{{ node.location|default:"Chưa cấu hình" }}</div>
+          </div>
+          
+          <!-- RBAC Logic: Che dấu API Key đối với Khách -->
+          <div class="info-row">
+            <div class="info-label"><i class="fas fa-key"></i> API Key:</div>
+            <div class="info-val" title="{% if request.user.is_superuser %}{{ node.api_key }}{% else %}Bảo mật: Đã ẩn với Khách{% endif %}">
+                {% if request.user.is_superuser %}
+                <span style="flex:1; overflow: hidden; text-overflow: ellipsis;">{{ node.api_key|default:"Đang khởi tạo..." }}</span>
+                <button class="btn-icon" style="width: 28px; height: 28px; margin-left: 8px; font-size: 0.8rem; flex-shrink: 0; border: none; background: rgba(37,99,235,0.1); color: var(--primary);" 
+                        onclick="navigator.clipboard.writeText('{{ node.api_key }}'); alert('Đã copy API Key: {{ node.api_key }}');" title="Copy mã API">
+                  <i class="far fa-copy"></i>
+                </button>
+                {% else %}
+                <span style="flex:1; overflow: hidden; text-overflow: ellipsis; color: var(--danger); font-weight: bold; letter-spacing: 2px;">••••••••••••••••</span>
+                <button class="btn-icon" style="width: 28px; height: 28px; margin-left: 8px; font-size: 0.8rem; flex-shrink: 0; border: none; background: #f3f4f6; color: #9ca3af; cursor: not-allowed;" title="Không có quyền truy cập">
+                  <i class="fas fa-lock"></i>
+                </button>
+                {% endif %}
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label"><i class="fas fa-broadcast-tower"></i> Topic:</div>
+            <div class="info-val" title="{{ node.mqtt_topic }}">{{ node.mqtt_topic|default:"Đang khởi tạo..." }}</div>
+          </div>
+
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin: 15px 0 0 0;">
+            <i class="far fa-clock"></i> Cập nhật: <span>{{ node.last_seen|date:'H:i:s d/m/Y' }}</span>
+          </p>
+
+          <div class="card-action">
+            <a href="{% url 'node_detail' node.node_id %}" class="btn-dashboard">Dashboard <i class="fas fa-arrow-right"></i></a>
+            
+            <!-- RBAC Logic: Các nút Hành động -->
+            <button class="btn-icon btn-edit" onclick="if(isGuest) { alert('Tài khoản Khách không đủ phân quyền để chỉnh sửa thiết bị này!'); } else { openEditModal('{{ node.node_id }}', '{{ node.name|escapejs }}', '{{ node.location|escapejs }}', '{{ node.mqtt_topic|escapejs }}'); }" title="Chỉnh sửa">
+              <i class="fas fa-edit"></i>
+            </button>
+            <form method="post" style="margin: 0; flex: 1; display: flex;" onsubmit="if(isGuest) { alert('Tài khoản Khách không đủ phân quyền để xóa thiết bị này!'); return false; } return confirm('Bạn có chắc chắn muốn XÓA thiết bị này?');">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete" />
+              <input type="hidden" name="node_id" value="{{ node.node_id }}" />
+              <button type="submit" class="btn-icon btn-delete" style="width: 100%;" title="Xóa thiết bị"><i class="fas fa-trash"></i></button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Modals (Add / Edit) -->
+    <div class="modal" id="addNodeModal">
+      <div class="modal-content">
+        <h2 style="margin-top: 0; color: var(--primary)"><i class="fas fa-layer-group"></i> Cấu hình Node Mới</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create" />
+          <div class="form-group"><label>Tên thiết bị</label><input type="text" name="node_name" required /></div>
+          <div class="form-group">
+            <label>Vị trí (Nhập để tìm kiếm)</label>
+            <input type="text" name="location" id="create_location" oninput="searchLocation(this.value, 'create_suggestions', 'create_location')" autocomplete="off" required />
+            <div id="create_suggestions" class="autocomplete-items"></div>
+          </div>
+          <div class="form-group"><label>Mã ID Thiết bị (Tùy chọn)</label><input type="text" name="node_id" /></div>
+          <div class="form-group"><label>MQTT Topic (Tùy chọn)</label><input type="text" name="mqtt_topic" /></div>
+          <div class="modal-footer">
+            <button type="button" class="btn-logout" style="border-color: var(--border); color: var(--text-main)" onclick="closeModal()">Hủy</button>
+            <button type="submit" class="btn-primary">Tạo Thiết Bị</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="editNodeModal">
+      <div class="modal-content">
+        <h2 style="margin-top: 0; color: var(--success)"><i class="fas fa-edit"></i> Chỉnh sửa Thiết bị</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="edit" />
+          <input type="hidden" name="node_id" id="edit_node_id" />
+          <div class="form-group"><label>Mã ID Thiết bị</label><input type="text" id="edit_node_id_display" disabled style="background: #eee; cursor: not-allowed" /></div>
+          <div class="form-group"><label>Tên thiết bị</label><input type="text" name="node_name" id="edit_node_name" required /></div>
+          <div class="form-group">
+            <label>Vị trí (Nhập để tìm kiếm)</label>
+            <input type="text" name="location" id="edit_location" oninput="searchLocation(this.value, 'edit_suggestions', 'edit_location')" autocomplete="off" required />
+            <div id="edit_suggestions" class="autocomplete-items"></div>
+          </div>
+          <div class="form-group"><label>MQTT Topic</label><input type="text" name="mqtt_topic" id="edit_mqtt_topic" /></div>
+          <div class="modal-footer">
+            <button type="button" class="btn-logout" style="border-color: var(--border); color: var(--text-main)" onclick="closeEditModal()">Hủy</button>
+            <button type="submit" class="btn-primary" style="background: var(--success)">Lưu Thay Đổi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // RBAC Logic: Cấp cờ xác nhận vào JS
+      const isGuest = {% if request.user.is_superuser %}false{% else %}true{% endif %};
+      
+      function openModal() { document.getElementById("addNodeModal").classList.add("active"); }
+      function closeModal() { document.getElementById("addNodeModal").classList.remove("active"); document.getElementById("create_suggestions").innerHTML = ""; }
+      function openEditModal(id, name, location, topic) {
+        document.getElementById("edit_node_id").value = id;
+        document.getElementById("edit_node_id_display").value = id;
+        document.getElementById("edit_node_name").value = name;
+        document.getElementById("edit_location").value = location;
+        document.getElementById("edit_mqtt_topic").value = topic;
+        document.getElementById("editNodeModal").classList.add("active");
+      }
+      function closeEditModal() { document.getElementById("editNodeModal").classList.remove("active"); document.getElementById("edit_suggestions").innerHTML = ""; }
+      
+      window.onclick = function (event) {
+        if (event.target == document.getElementById("addNodeModal")) closeModal();
+        if (event.target == document.getElementById("editNodeModal")) closeEditModal();
+      };
+      
+      let searchTimeout = null;
+      function searchLocation(query, containerId, inputId) {
+        clearTimeout(searchTimeout);
+        const container = document.getElementById(containerId);
+        if (query.length < 3) { container.innerHTML = ""; return; }
+        searchTimeout = setTimeout(() => {
+          fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&countrycodes=vn`)
+            .then((res) => res.json())
+            .then((data) => {
+              container.innerHTML = "";
+              data.forEach((item) => {
+                let div = document.createElement("div");
+                div.innerHTML = `<i class="fas fa-map-marker-alt" style="color:#2563eb; margin-right:5px;"></i> ${item.display_name}`;
+                div.onclick = function () { document.getElementById(inputId).value = item.display_name; container.innerHTML = ""; };
+                container.appendChild(div);
+              });
+            })
+            .catch((err) => console.error("Lỗi tìm vị trí:", err));
+        }, 500);
+      }
+    </script>
+  </body>
+</html>

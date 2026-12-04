@@ -1,0 +1,217 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OTA Update Center</title>
+    <link
+      rel="shortcut icon"
+      href="https://gtsolution.vn/wp-content/uploads/bachkhoa.png"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+      }
+      .card {
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        border: 1px solid #e2e8f0;
+      }
+    </style>
+  </head>
+  <body class="p-4">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">
+          <i class="bi bi-cloud-arrow-down-fill me-2"></i>OTA Update Center
+        </h3>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary fw-bold"
+          >Trở về Dashboard</a
+        >
+      </div>
+
+      <div class="row">
+        <!-- Khu vực Upload Firmware -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-header bg-white fw-bold">
+              <i class="bi bi-upload me-2 text-success"></i>Tải lên Firmware mới
+            </div>
+            <div class="card-body">
+              <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="upload" />
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"
+                    >Phiên bản (Vd: 1.0.1)</label
+                  >
+                  <input
+                    type="text"
+                    name="version"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold"
+                    >File Firmware (.bin)</label
+                  >
+                  <input
+                    type="file"
+                    name="bin_file"
+                    class="form-control"
+                    accept=".bin"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Ghi chú cập nhật</label>
+                  <textarea
+                    name="description"
+                    class="form-control"
+                    rows="3"
+                  ></textarea>
+                </div>
+                <button type="submit" class="btn btn-success w-100 fw-bold">
+                  Lưu Firmware
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khu vực Điều phối OTA -->
+        <div class="col-md-8">
+          <div class="card h-100">
+            <div class="card-header bg-white fw-bold">
+              <i class="bi bi-broadcast-pin me-2 text-danger"></i>Điều phối Cập
+              nhật
+            </div>
+            <div class="card-body">
+              <form
+                method="POST"
+                class="row g-3 align-items-end p-3 bg-light rounded border mb-4"
+              >
+                {% csrf_token %}
+                <input type="hidden" name="action" value="deploy" />
+                <div class="col-md-5">
+                  <label class="form-label fw-semibold">Chọn Firmware</label>
+                  <select name="firmware_id" class="form-select" required>
+                    {% for fw in firmwares %}
+                    <option value="{{ fw.id }}">
+                      v{{ fw.version }} ({{ fw.uploaded_at|date:"d/m/Y" }})
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label fw-semibold"
+                    >Thiết bị mục tiêu</label
+                  >
+                  <select
+                    name="target_node"
+                    class="form-select text-primary fw-bold"
+                    required
+                  >
+                    <option value="ALL">--- TOÀN BỘ NHÀ MÁY ---</option>
+                    {% for node in nodes %}
+                    <option value="{{ node.node_id }}">
+                      {{ node.name }} ({{ node.node_id }})
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <button
+                    type="submit"
+                    class="btn btn-danger w-100 fw-bold"
+                    onclick="
+                      return confirm(
+                        'Tiến hành flash thiết bị? Quá trình này không thể hoàn tác!',
+                      );
+                    "
+                  >
+                    <i class="bi bi-rocket-takeoff-fill me-1"></i> DEPLOY
+                  </button>
+                </div>
+              </form>
+
+              <h6 class="fw-bold text-muted mb-3">KHO FIRMWARE ĐÃ TẢI LÊN</h6>
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Phiên bản</th>
+                    <th>Ngày tải lên</th>
+                    <th>Ghi chú</th>
+                    <th>Dung lượng</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for fw in firmwares %}
+                  <tr>
+                    <td class="fw-bold text-primary">v{{ fw.version }}</td>
+                    <td>{{ fw.uploaded_at|date:"H:i d/m/Y" }}</td>
+                    <td
+                      class="text-muted"
+                      style="
+                        max-width: 200px;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                      "
+                    >
+                      {{ fw.description }}
+                    </td>
+                    <td>{{ fw.file.size|filesizeformat }}</td>
+                    <td>
+                      <!-- Nút Xóa Firmware -->
+                      <form
+                        method="POST"
+                        action="{% url 'delete_firmware' fw.id %}"
+                        class="m-0"
+                        onsubmit="
+                          return confirm(
+                            'Bạn có chắc chắn muốn xóa bản Firmware này khỏi hệ thống?',
+                          );
+                        "
+                      >
+                        {% csrf_token %}
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline-danger"
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="5" class="text-muted text-center py-4">
+                      Chưa có bản Firmware nào trên Server.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

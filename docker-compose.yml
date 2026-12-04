@@ -1,0 +1,33 @@
+services:
+  # 1. Server Giao diện Web (Django)
+  web:
+    build: .
+    container_name: iot_django_web
+    command: gunicorn iot_core.wsgi:application --bind 0.0.0.0:8000 --workers 3
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    restart: unless-stopped
+
+  # 2. Tiến trình quét MQTT chạy ngầm
+  mqtt_worker:
+    build: .
+    container_name: iot_mqtt_worker
+    command: python manage.py run_mqtt
+    volumes:
+      - .:/app
+    depends_on:
+      - web
+      - mosquitto # Đợi Mosquitto khởi động xong mới chạy
+    restart: unless-stopped
+
+  # 3. Mosquitto Broker Local (LAN Nội bộ)
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: iot_mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: unless-stopped
